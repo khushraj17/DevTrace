@@ -43,18 +43,21 @@ from app.services.chunking.structured_file_chunker import (
     StructuredFileChunker,
 )
 from app.services.chunking.config_file_chunker import ConfigFileChunker
+from app.services.embeddings.dependencies import get_embedding_service
 
 
 
 
 class IngestionService:
 
-    def __init__(self):
+    def __init__(self, embedding_service=None):
         self.repository_loader = RepositoryLoader()
         self.scanner = RepositoryScanner()
         self.parser = SourceCodeParser()
         self.chunker = CodeChunker()
-        self.embedding_service = EmbeddingService()
+        self.embedding_service = (
+            embedding_service or get_embedding_service()
+        )
         self.generic_chunker = GenericCodeChunker(
                 max_chars=4000,
                 overlap_chars=350,

@@ -14,15 +14,19 @@ from app.services.retrieval.keyword_search import KeywordSearchService
 from app.services.retrieval.rank_fusion import ReciprocalRankFusion
 from app.services.retrieval.context_builder import ContextBuilder
 from app.services.llm.llm_service import LLMService, LLMServiceError
+from app.services.embeddings.dependencies import get_embedding_service
+
 
 
 class RAGService:
 
-    def __init__(self):
-        embedding_service = EmbeddingService()
+    def __init__(self,embedding_service=None):
+        self.embedding_service = (
+            embedding_service or get_embedding_service()
+        )
 
         self.vector_search = VectorSearchService(
-            embedding_service=embedding_service
+            embedding_service= self.embedding_service
         )
 
         self.keyword_search = KeywordSearchService()

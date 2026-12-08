@@ -6,7 +6,8 @@ from app.schemas.repository import (
     RepositoryIngestRequest,
     RepositoryIngestResponse,
 )
-from app.services.ingestion.ingestion_service import IngestionService
+from app.services.ingestion.dependencies import get_ingestion_service
+
 
 from uuid import UUID
 
@@ -23,7 +24,8 @@ router = APIRouter(
     tags=["Repositories"],
 )
 
-ingestion_service = IngestionService()
+
+
 
 
 @router.post(
@@ -33,6 +35,7 @@ ingestion_service = IngestionService()
 def ingest_repository(
     request: RepositoryIngestRequest,
     db: Session = Depends(get_db),
+    ingestion_service = Depends(get_ingestion_service),
 ):
     try:
         result = ingestion_service.ingest_repository(
@@ -54,7 +57,7 @@ def ingest_repository(
             detail="Repository ingestion failed.",
         ) from exc
 
-
+    
 
 @router.get("")
 def list_repositories(
