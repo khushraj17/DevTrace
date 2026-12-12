@@ -189,6 +189,94 @@ flowchart TD
 5.  The API returns the answer, citations, evidence status, and model
     usage information.
 
+```mermaid
+flowchart TD
+    USER([User])
+
+    subgraph FRONTEND["Frontend — React + Vite"]
+        UI["DevTrace Interface"]
+        REPO["Submit GitHub Repository URL"]
+        ASK["Ask Question About Repository"]
+        RESULT["Display Answer, Citations and Evidence Status"]
+    end
+
+    subgraph BACKEND["Backend — FastAPI"]
+        API["REST API"]
+
+        subgraph INGESTION["1. Repository Ingestion"]
+            VALIDATE["Validate GitHub URL"]
+            CHECK{"Already Indexed<br/>or Processing?"}
+            CLONE["Clone Repository"]
+            SCAN["Scan and Parse Source Files"]
+            CHUNK["Create Structured Code Chunks"]
+            EMBED["Generate Embeddings"]
+            STORE["Store Chunks and Vectors"]
+            STATUS["Update Repository Status"]
+        end
+
+        subgraph QUESTION["2. Repository Question Answering"]
+            RECEIVE["Receive Question and Repository ID"]
+            RETRIEVE["Retrieve Relevant Code Context"]
+            RAG["Build RAG Context"]
+            LLM["Generate Answer Using LLM"]
+            RESPONSE["Prepare API Response"]
+        end
+    end
+
+    subgraph SERVICES["External Services"]
+        JINA["Jina AI — Embeddings"]
+        GROQ["Groq — LLM"]
+    end
+
+    subgraph DATABASE["Supabase — PostgreSQL + pgvector"]
+        REPOS[("Repositories")]
+        CHUNKS[("Code Chunks")]
+        VECTORS[("Embeddings")]
+    end
+
+    USER --> UI
+    UI --> REPO
+    UI --> ASK
+
+    REPO --> API
+    API --> VALIDATE
+    VALIDATE --> CHECK
+
+    CHECK -->|No| CLONE
+    CHECK -->|Yes| STATUS
+    CLONE --> SCAN
+    SCAN --> CHUNK
+    CHUNK --> EMBED
+    EMBED --> JINA
+    JINA --> STORE
+    STORE --> REPOS
+    STORE --> CHUNKS
+    STORE --> VECTORS
+    STORE --> STATUS
+
+    ASK --> RECEIVE
+    RECEIVE --> RETRIEVE
+    RETRIEVE --> CHUNKS
+    RETRIEVE --> VECTORS
+    RETRIEVE --> RAG
+    RAG --> LLM
+    LLM --> GROQ
+    GROQ --> RESPONSE
+    RESPONSE --> RESULT
+    RESULT --> UI
+
+    classDef frontend fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
+    classDef backend fill:#dcfce7,stroke:#16a34a,color:#14532d
+    classDef database fill:#fef3c7,stroke:#d97706,color:#78350f
+    classDef external fill:#f3e8ff,stroke:#9333ea,color:#581c87
+
+    class UI,REPO,ASK,RESULT frontend
+    class API,VALIDATE,CHECK,CLONE,SCAN,CHUNK,EMBED,STORE,STATUS,RECEIVE,RETRIEVE,RAG,LLM,RESPONSE backend
+    class REPOS,CHUNKS,VECTORS database
+    class JINA,GROQ external
+```
+
+
 <br>
 <br>
 
