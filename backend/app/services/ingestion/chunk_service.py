@@ -34,8 +34,8 @@ def replace_repository_chunks(
 
     for chunk, vector in zip(chunks, vectors):
 
-        if len(vector) != 384:
-            raise ValueError("Embedding dimension must be 384.")
+        if len(vector) != 768:
+            raise ValueError("Embedding dimension must be 768.")
 
         chunk_repository_id = (
             chunk.repository_id

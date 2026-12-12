@@ -114,12 +114,15 @@ class SymbolAwareReranker:
         top_k: int = 5,
     ) -> list[FusedSearchResult]:
 
-        if not query.strip():
+        if not isinstance(query, str) or not query.strip():
             raise ValueError("Search query cannot be empty.")
 
-        if not 1 <= top_k <= 100:
+        if (
+            not isinstance(top_k, int)
+            or isinstance(top_k, bool)
+            or not 1 <= top_k <= 100
+        ):
             raise ValueError("top_k must be between 1 and 100.")
-
         reranked = []
 
         for result in results:

@@ -57,7 +57,7 @@ class VectorSearchService:
         if len(query_vector.shape) != 1:
             raise ValueError("Query embedding must be one-dimensional.")
 
-        if query_vector.shape[0] != self.embedding_service.dimension:
+        if query_vector.shape[0] != self.embedding_service.DIMENSION:
             raise ValueError("Query embedding dimension mismatch.")
 
         if not all(isfinite(float(value)) for value in query_vector):
@@ -76,7 +76,10 @@ class VectorSearchService:
         # 5. Search only inside the requested repository
         statement = (
             select(CodeChunk, distance)
-            .where(CodeChunk.repository_id == repository_id)
+            .where(
+                CodeChunk.repository_id == repository_id,
+                CodeChunk.embedding.is_not(None),
+            )
             .order_by(distance)
             .limit(top_k)
         )

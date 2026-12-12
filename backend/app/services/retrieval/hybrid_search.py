@@ -11,7 +11,11 @@ from app.services.retrieval.rank_fusion import (
 )
 from app.services.retrieval.symbol_reranker import SymbolAwareReranker
 
+
 class HybridSearchService:
+
+    MAX_TOP_K = 100
+    MAX_RETRIEVAL_K = 20
 
     def __init__(
         self,
@@ -34,42 +38,55 @@ class HybridSearchService:
         retrieval_k: int = 20,
     ) -> list[FusedSearchResult]:
 
+        # 1. Validate query
         if not isinstance(query, str) or not query.strip():
             raise ValueError("Search query cannot be empty.")
 
-        if not isinstance(top_k, int) or not 1 <= top_k <= 100:
+        # 2. Validate final result count
+        if (
+            not isinstance(top_k, int)
+            or isinstance(top_k, bool)
+            or not 1 <= top_k <= self.MAX_TOP_K
+        ):
             raise ValueError("top_k must be between 1 and 100.")
 
-        if not isinstance(retrieval_k, int) or not 1 <= retrieval_k <= 100:
-            raise ValueError("retrieval_k must be between 1 and 100.")
+        # 3. Validate candidate retrieval count
+        if (
+            not isinstance(retrieval_k, int)
+            or isinstance(retrieval_k, bool)
+            or not 1 <= retrieval_k <= self.MAX_RETRIEVAL_K
+        ):
+            raise ValueError("retrieval_k must be between 1 and 20.")
 
-        # Run semantic retrieval.
+        if top_k > retrieval_k:
+            raise ValueError("top_k cannot exceed retrieval_k.")
+
+        # 4. Semantic retrieval
         semantic_results = self.semantic_search.search(
             db=db,
             repository_id=repository_id,
-            query=query,
+            query=query.strip(),
             top_k=retrieval_k,
         )
 
-        # Run keyword retrieval.
+        # 5. Keyword retrieval
         keyword_results = self.keyword_search.search(
             db=db,
             repository_id=repository_id,
-            query=query,
+            query=query.strip(),
             top_k=retrieval_k,
         )
 
-        
-        # Fuse the full candidate pool, not just the final top_k.
+        # 6. Reciprocal Rank Fusion
         fused_results = self.fusion.fuse(
             semantic_results=semantic_results,
             keyword_results=keyword_results,
             top_k=retrieval_k,
         )
 
-        # Rerank candidates and return the final results.
+        # 7. Symbol-aware reranking
         return self.reranker.rerank(
-            query=query,
+            query=query.strip(),
             results=fused_results,
             top_k=top_k,
         )

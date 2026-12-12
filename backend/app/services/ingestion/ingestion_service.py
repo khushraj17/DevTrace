@@ -244,9 +244,9 @@ class IngestionService:
 
         # Step 3: Validate vector shape
         expected_shape = (
-            len(chunks),
-            self.embedding_service.dimension
-        )
+                len(chunks),
+                self.embedding_service.DIMENSION
+            )
 
         if vectors.shape != expected_shape:
             raise ValueError(

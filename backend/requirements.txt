@@ -12,3 +12,4 @@ tree-sitter-language-pack==1.25.2
 PyYAML
 email-validator
 python-multipart
+httpx

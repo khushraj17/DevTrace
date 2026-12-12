@@ -20,7 +20,11 @@ class FusedSearchResult:
 class ReciprocalRankFusion:
 
     def __init__(self, k: int = 60):
-        if not isinstance(k, int) or k < 1:
+        if (
+            not isinstance(k, int)
+            or isinstance(k, bool)
+            or k < 1
+        ):
             raise ValueError("RRF k must be a positive integer.")
 
         self.k = k
@@ -32,7 +36,11 @@ class ReciprocalRankFusion:
         top_k: int = 10,
     ) -> list[FusedSearchResult]:
 
-        if not isinstance(top_k, int) or not 1 <= top_k <= 100:
+        if (
+            not isinstance(top_k, int)
+            or isinstance(top_k, bool)
+            or not 1 <= top_k <= 100
+        ):
             raise ValueError("top_k must be between 1 and 100.")
 
         fused = {}
@@ -51,33 +59,39 @@ class ReciprocalRankFusion:
             fused[chunk_id]["score"] += 1.0 / (self.k + rank)
             fused[chunk_id][f"{search_type}_rank"] = rank
 
-        # Add semantic rankings.
+        # Semantic rankings
         for rank, result in enumerate(semantic_results, start=1):
             add_result(result.chunk, rank, "semantic")
 
-        # Add keyword rankings.
+        # Keyword rankings
         for result in keyword_results:
             add_result(result.chunk, result.rank, "keyword")
 
+        # Preserve the original fusion score
         ranked_results = [
-            FusedSearchResult(**item)
+            FusedSearchResult(
+                chunk=item["chunk"],
+                score=item["score"],
+                semantic_rank=item["semantic_rank"],
+                keyword_rank=item["keyword_rank"],
+                fusion_score=item["score"],
+            )
             for item in fused.values()
         ]
 
-        
         ranked_results.sort(
             key=lambda result: result.score,
             reverse=True,
         )
 
-        # Identify symbols that have a real implementation.
+        # Identify symbols with an implementation
         implemented_symbols = {
             (result.chunk.file_path, result.chunk.qualified_name)
             for result in ranked_results
             if "@overload" not in result.chunk.content
         }
 
-        # Remove overload declarations when their implementation exists.
+        # Remove overload declarations when implementation exists
         filtered_results = [
             result
             for result in ranked_results
@@ -91,4 +105,3 @@ class ReciprocalRankFusion:
         ]
 
         return filtered_results[:top_k]
-

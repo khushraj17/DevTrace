@@ -1,9 +1,7 @@
 
 import re
-from sqlalchemy import case
 from dataclasses import dataclass
 from uuid import UUID
-
 from sqlalchemy import case, func, or_, select
 from sqlalchemy.orm import Session
 
@@ -68,8 +66,10 @@ class KeywordSearchService:
         if not isinstance(query, str) or not query.strip():
             raise ValueError("Search query cannot be empty.")
 
-        if not isinstance(top_k, int) or not (
-            1 <= top_k <= self.MAX_TOP_K
+        if (
+            not isinstance(top_k, int)
+            or isinstance(top_k, bool)
+            or not 1 <= top_k <= self.MAX_TOP_K
         ):
             raise ValueError("top_k must be between 1 and 100.")
 
