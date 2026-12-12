@@ -84,6 +84,9 @@ class VectorSearchService:
             .limit(top_k)
         )
 
+        if not isinstance(repository_id, UUID):
+            raise ValueError("repository_id must be a UUID.")
+
         # 6. Execute query
         rows = db.execute(statement).all()
 
@@ -91,10 +94,14 @@ class VectorSearchService:
         results = []
 
         for chunk, cosine_distance in rows:
+            score = 1.0 - float(cosine_distance)
+
+            if not isfinite(score):
+                raise ValueError("Invalid cosine similarity score.")
             results.append(
                 SearchResult(
                     chunk=chunk,
-                    score=1.0 - float(cosine_distance),
+                    score=score,
                 )
             )
 
