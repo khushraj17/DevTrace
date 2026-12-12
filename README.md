@@ -371,33 +371,60 @@ repository or question.
 
 ## Project Structure
 
-``` text
-DevTrace/
-├── backend/
-│   ├── app/
-│   │   ├── api/          # FastAPI routes
-│   │   ├── core/         # Application configuration
-│   │   ├── db/           # Database connection and initialization
-│   │   ├── models/       # SQLAlchemy models
-│   │   ├── schemas/      # Pydantic request/response schemas
-│   │   └── services/
-│   │       ├── chunking/
-│   │       ├── embeddings/
-│   │       ├── ingestion/
-│   │       ├── llm/
-│   │       ├── parsing/
-│   │       ├── rag/
-│   │       └── retrieval/
-│   └── requirements.txt
-│
-└── frontend/
-    ├── src/
-    │   ├── components/
-    │   ├── pages/
-    │   ├── services/     # Backend API client
-    │   └── styles/
-    └── package.json
+DevTrace follows a modular architecture with separate frontend and backend applications.
+
+### Backend — FastAPI
+
+| Module | Responsibility |
+|---|---|
+| `api/` | REST API endpoints and route handling |
+| `core/` | Application configuration and settings |
+| `db/` | Database connection and initialization |
+| `models/` | SQLAlchemy database models |
+| `schemas/` | Pydantic request and response schemas |
+| `services/chunking/` | Splitting source code into structured chunks |
+| `services/embeddings/` | Generating code embeddings using Jina AI |
+| `services/ingestion/` | GitHub repository ingestion pipeline |
+| `services/llm/` | LLM integration using Groq |
+| `services/parsing/` | Parsing source code using Tree-sitter |
+| `services/rag/` | Retrieval-augmented question answering |
+| `services/retrieval/` | Relevant code retrieval and ranking |
+
+### Frontend — React + Vite
+
+| Module | Responsibility |
+|---|---|
+| `components/` | Reusable UI components |
+| `pages/` | Application pages and views |
+| `services/` | Backend API communication |
+| `styles/` | Application styling and themes |
+
+### High-level organization
+
+```mermaid
+flowchart TD
+    A["DevTrace"] --> B["Backend — FastAPI"]
+    A --> C["Frontend — React + Vite"]
+
+    B --> D["API Layer"]
+    B --> E["Core & Database"]
+    B --> F["Service Layer"]
+
+    F --> G["Ingestion"]
+    F --> H["Parsing"]
+    F --> I["Chunking"]
+    F --> J["Embeddings"]
+    F --> K["Retrieval"]
+    F --> L["RAG & LLM"]
+
+    C --> M["Components"]
+    C --> N["Pages"]
+    C --> O["API Services"]
+    C --> P["Styles"]
 ```
+
+<br>
+
 
 ## Limitations and Future Improvements
 
