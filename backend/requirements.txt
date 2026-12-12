@@ -1,16 +1,28 @@
+
 fastapi
 uvicorn[standard]
+
+# Database
 SQLAlchemy>=2.0,<3.0
 psycopg[binary]>=3.1
 pgvector
+
+# Validation and configuration
 pydantic
 pydantic-settings
 python-dotenv
-sentence-transformers
-groq
-tree-sitter-language-pack==1.25.2
-PyYAML
 email-validator
 python-multipart
+
+# HTTP and numerical computing
 httpx
+numpy
+
+# LLM integration
+groq
 langchain-core
+langchain-groq
+
+# Code parsing
+tree-sitter-language-pack==1.25.2
+PyYAML
