@@ -1,0 +1,22 @@
+:root {
+  --bg: #111318;
+  --surface: #1c2028;
+  --surface-elevated: #252a34;
+
+  --accent: #f0a64a;
+
+  --text-primary: #f4f1ea;
+  --text-secondary: #858d9b;
+
+  --border: #303641;
+  --success: #42b883;
+  --danger: #ef6464;
+
+  --radius-sm: 9px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+
+  --font-heading: "Sora", sans-serif;
+  --font-body: "DM Sans", sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+}
