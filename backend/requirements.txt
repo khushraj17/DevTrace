@@ -13,3 +13,4 @@ PyYAML
 email-validator
 python-multipart
 httpx
+langchain-core
